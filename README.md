@@ -4,9 +4,26 @@ LLM News Brief is a starter kit for building an AI-curated publication around so
 
 [Subway Alumni Brief](https://subwayalumni.com/brief) is the real-world example that inspired this project. The [original write-up](https://gist.github.com/secondrealm/36ad8e236b574a911e3b26965611e917) describes its earlier design.
 
+## Why Codex?
+
+This project originally used ChatGPT scheduled tasks for the editorial workflow and switched to Codex after repeated failures in testing. Runs triggered at inconsistent times. Some retrieved the research export from Google Drive, but the tasks repeatedly stopped before completing the research, writing, and document delivery. Some runs reported completion without delivering the requested Google Doc. The failures persisted with a three-instruction prompt to read the export, write a brief, and save it. The underlying cause remains undetermined.
+
+Codex completed both the basic and comprehensive editorial tests using the same research material and Google Drive setup. We recommend Codex automations and advise against using ChatGPT scheduled tasks for this workflow. The recurring Codex automation is configured and undergoing production validation.
+
 ## How it works
 
 Apps Script filters email, verifies research exports, records progress in Script Properties, and cleans up research after verifying approval. Codex makes the editorial decisions and delivers the brief. The Approved folder is the handoff to a reader or an optional external publisher.
+
+```mermaid
+flowchart TD
+    Gmail["Gmail · Alerts and newsletters"] --> Script["Google Apps Script"]
+    Script --> Research["Research folder · Google Drive"]
+    Research --> Codex["Codex automation · Research, write, and fact-check"]
+    Codex --> Approved["Approved folder · Native Google Docs"]
+    Approved --> Publisher["Optional publisher"]
+    Script -.-> Cleanup["Apps Script · Research cleanup"]
+    Approved -. Verify approval .-> Cleanup
+```
 
 ## 1. Prepare the accounts and test folders
 
@@ -44,12 +61,18 @@ Keep the edition filenames, approval prefix, and Markdown markers aligned with t
 
 1. Send a test email with a distinctive subject and a relevant public source link. Send a second message with the subject `llm news brief test` to check filtering. Include enough genuine public material to support an edition.
 2. Wait for an export window, or temporarily set one window around your local test time and run `runAutomation` in the editor. Check **Executions** and confirm that **Research Test** contains the expected `Research - YYYY-MM-DD-morning.txt` or `Research - YYYY-MM-DD-evening.txt`. Verify the included and excluded messages. A second run in the same window should leave one export.
-3. Run the editorial prompt manually in Codex with the test edition's date and designation. Confirm that it reads the matching export, opens the sources, and delivers one native Google Doc in **Approved Test**. Open the Doc and check the title, actual approval ID and timestamp, literal Markdown, and numbered source notes.
-4. Before approval, verify the export stays in **Research Test**. After the configured delay and a successful Apps Script run, verify the research file moves to Drive Trash and the approved Doc stays in **Approved Test**. Restore any temporary export settings when you finish.
+3. Ask Codex to schedule a one-time automation after the export is available. Give it the test edition's date and designation, the **Research Test** and **Approved Test** folder links, and start with three instructions.
+
+   1. Read the research export.
+   2. Write a news brief.
+   3. Save the completed brief as a native Google Doc in **Approved Test**.
+
+4. Open the saved Doc in **Approved Test**. After the basic test succeeds, verify that the export is still in **Research Test**, then schedule another one-time run using the comprehensive editorial prompt. Verify that the run reads the matching export, opens the sources, and delivers the approved Doc. Check the title, approval record with the actual Doc ID and UTC timestamp, literal Markdown, and numbered source notes.
+5. After the configured cleanup delay and a successful Apps Script run, verify that the research file moves to Drive Trash and the approved Doc stays in **Approved Test**. Restore any temporary export settings when you finish.
 
 ## 5. Schedule the Codex automation
 
-In a Codex chat in the desktop app, ask Codex to create two recurring daily automations, one for the morning edition and one for the evening edition. Paste the customized editorial prompt into each automation. Specify the edition designation and tell Codex to use the date of the scheduled occurrence in your chosen time zone, including when a run starts late. Review the saved prompts and next run times in **Scheduled**. [Scheduling in Codex](https://developers.openai.com/codex/app/automations)
+In the desktop app, ask Codex to create one recurring automation that runs twice daily. Use the customized editorial prompt and tell Codex to use each occurrence's scheduled time to select the morning or evening edition and its date, even if the run starts late. Review the saved prompt and confirm the schedule includes both times in **Scheduled**. [Scheduling in Codex](https://developers.openai.com/codex/app/automations)
 
 | Edition | Google Apps Script export window opens | Codex editorial automation |
 | --- | --- | --- |
@@ -58,15 +81,7 @@ In a Codex chat in the desktop app, ask Codex to create two recurring daily auto
 
 This example uses Eastern Time (`America/New_York`). The Apps Script trigger checks for work every five minutes. Customize both schedules to fit your publication, and adjust the buffer based on when exports actually arrive.
 
-Start with the test folders and confirm that scheduled runs can read the matching export and save the native Doc. When testing is finished, disable the test Apps Script trigger. Create private **Research** and **Approved** folders and install a fresh Apps Script project with their IDs so production starts with its own export checkpoints. Update both saved Codex prompts to use the production folders, then open the Docs in **Approved** to verify the first few scheduled runs.
-
-## Testing results and alternative
-
-Codex completed both the minimal editorial test and the comprehensive workflow, including creating and saving a native Google Doc with literal Markdown and numbered source notes. Recurring Codex execution has been configured and still needs validation over multiple production runs.
-
-In our testing, ChatGPT scheduled tasks triggered successfully with variable timing and sometimes accessed Google Drive and retrieved the research exports. They repeatedly stopped before finishing the workflow, and some executions reported completion without delivering the Google Doc. The task also failed with a three-instruction prompt that asked it to read the research, write a brief, and save it. The technical cause remains undetermined.
-
-You can experiment with ChatGPT scheduled tasks as an alternative. Use the test folders and verify delivery by opening the saved Doc in Drive. [Scheduled tasks in ChatGPT](https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt)
+After the scheduled tests pass, disable the test Apps Script trigger. Create private **Research** and **Approved** folders and install a fresh Apps Script project with their IDs so production starts with its own export checkpoints. Set the production folder IDs in the recurring automation's prompt, then open the Docs in **Approved** to verify the first few scheduled runs.
 
 ## Failure recovery
 
@@ -86,7 +101,7 @@ An external publisher can read native Docs from Approved, extract the literal Ma
 
 ## Costs, quotas, and limitations
 
-- No paid API credits or extra hosting are required for collection and editorial delivery. A ChatGPT subscription may be required. Automation, app, and model limits vary by plan and workspace.
+- The workflow requires no separately purchased LLM API credits or additional hosting. Codex access and usage limits depend on your ChatGPT subscription or workspace. [Codex plans and limits](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan)
 - Google applies Apps Script quotas for Gmail and Drive operations, execution time, and trigger runtime. Large inboxes and backlogs may exceed these limits. Keep the inbox focused and tailor the initial lookback and filters to the volume. [Apps Script quotas](https://developers.google.com/apps-script/guides/services/quotas)
 - The filter is a starting point. Review the material your mailbox receives and keep folder IDs, account details, and research in your private setup.
 - AI review can miss facts, context, or stories. Use the source notes to verify reporting and decide how you will handle reader corrections.
