@@ -109,6 +109,7 @@ Write a single-line, concise sentence summarizing the main developments.
 - Ensure every note is cited at least once in the editorial body.
 - Cite only sources actually opened and consulted.
 - Prefer publicly accessible original reporting and primary sources.
+- Cite original reporting from the publisher's official domain. Do not cite unofficial mirrors, cloned websites or unauthorized reproductions.
 
 ## Editorial review
 
@@ -187,7 +188,7 @@ Complete the editorial review before placing the approved document in Approved. 
 
 ## Operational boundaries
 
-ChatGPT is responsible exclusively for research, writing, editorial review, approval and delivery.
+The editorial automation is responsible for research, writing, editorial review, approval and delivery.
 
 Do not:
 
