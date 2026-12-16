@@ -4,6 +4,8 @@ LLM News Brief is a starter kit for building an AI-curated publication around so
 
 [Subway Alumni Brief](https://subwayalumni.com/brief) is the real-world example that inspired this project. The [original write-up](https://gist.github.com/secondrealm/36ad8e236b574a911e3b26965611e917) describes its earlier design.
 
+[Baseball AMPS](https://baseballamps.com/) is another real-world example, adapting the workflow for daily curated baseball analytics news on X and a weekly newsletter on Substack.
+
 ## Why Codex?
 
 This project originally used ChatGPT scheduled tasks for the editorial workflow and switched to Codex after repeated failures in testing. Runs triggered at inconsistent times. Some retrieved the research export from Google Drive, but the tasks repeatedly stopped before completing the research, writing, and document delivery. Some runs reported completion without delivering the requested Google Doc. The failures persisted with a three-instruction prompt to read the export, write a brief, and save it. The underlying cause remains undetermined.
