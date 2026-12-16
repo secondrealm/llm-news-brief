@@ -12,6 +12,14 @@ This project originally used ChatGPT scheduled tasks for the editorial workflow 
 
 Codex completed both the basic and comprehensive editorial tests using the same research material and Google Drive setup. We recommend Codex automations and advise against using ChatGPT scheduled tasks for this workflow. The recurring Codex automation is configured and undergoing production validation.
 
+## The dedicated inbox method
+
+A dedicated email account serves as a topic-specific research hub. Subscribe to relevant newsletters, configure Google Alerts, and direct other research sources into a single inbox.
+
+By intentionally curating what enters the inbox, you establish the editorial foundation for your publication. The LLM supplements that foundation with independent research, synthesis, writing, and fact-checking.
+
+This separates source curation from editorial production while allowing both to evolve independently.
+
 ## How it works
 
 Apps Script filters email, verifies research exports, records progress in Script Properties, and cleans up research after verifying approval. Codex makes the editorial decisions and delivers the brief. The Approved folder is the handoff to a reader or an optional external publisher.
